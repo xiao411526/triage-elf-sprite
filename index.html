@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TriageElf — Zero-Secret GitHub Agent on Fly.io Sprites</title>
+<style>
+  :root {
+    --bg: #0b1020; --card: #121a2f; --border: #24304f; --text: #e6edf7;
+    --muted: #8fa3c7; --accent: #58a6ff; --good: #3fb950; --warn: #d29922; --bad: #f85149;
+  }
+  body.sweater {
+    --bg: #13361d; --card: #5a121b; --border: #f3c64f; --text: #fff9e6;
+    --muted: #ffd88a; --accent: #ffdf5d; --good: #6eff98; --warn: #ffaa33; --bad: #ff5c8a;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.06) 0 8px, transparent 8px 16px),
+      repeating-linear-gradient(-45deg, rgba(243,198,79,0.08) 0 8px, transparent 8px 16px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 1.55rem; }
+  .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); background: var(--card); }
+  .pill.ok { border-color: var(--good); color: var(--good); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+  .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  input[type=text] { flex: 1; min-width: 240px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; }
+  button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--accent); color: #08111f; font-weight: 700; cursor: pointer; }
+  button.secondary { background: var(--card); color: var(--text); }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-size: 0.82rem; }
+  .item { border-top: 1px solid var(--border); padding: 12px 0; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .item:first-child { border-top: none; }
+  .score { min-width: 58px; text-align: center; font-weight: 800; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+  .score.hi { border-color: var(--bad); color: var(--bad); }
+  .score.md { border-color: var(--warn); color: var(--warn); }
+  .score.lo { border-color: var(--good); color: var(--good); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 0.82rem; white-space: pre-wrap; }
+  .two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🧝 TriageElf — Zero-Secret GitHub Agent</h1>
+      <div class="sub">Persistent personal triage agent running on a Fly.io Sprite · Authenticated via Sprites GitHub Connector</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span id="zeroBadge" class="pill ok">🔒 Checking Zero-Secret...</span>
+      <button class="secondary" id="sweaterBtn">🧶 Ugly Sweater Mode</button>
+    </div>
+  </header>
+
+  <div class="grid" id="kpis">
+    <div class="card"><div class="label">Sprite Wake Count</div><div class="kpi" id="kWake">-</div></div>
+    <div class="card"><div class="label">Secrets In Sprite Env</div><div class="kpi" id="kSecrets">-</div></div>
+    <div class="card"><div class="label">GitHub Rate Remaining</div><div class="kpi" id="kRate">-</div></div>
+    <div class="card"><div class="label">Saved Snapshots</div><div class="kpi" id="kSnaps">-</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="row">
+      <input id="repoInput" type="text" value="superfly/sprites-js" placeholder="owner/repo (public GitHub repository)" />
+      <button id="scanBtn">Run Live Triage</button>
+      <button class="secondary" id="copyBtn">Copy Markdown Digest</button>
+    </div>
+    <div class="chips" id="watchedChips"></div>
+    <div id="statusMsg" class="sub"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="label" style="margin-bottom:8px;">Prioritized Triage Queue</div>
+      <div id="queue">Loading live triage via Sprites GitHub Connector...</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="label" style="margin-bottom:8px;">🔒 Zero-Secret Connector Proof</div>
+        <pre id="auditBox">Loading...</pre>
+      </div>
+      <div class="card">
+        <div class="label" style="margin-bottom:8px;">💾 Persistent Sprite History (flyfs)</div>
+        <div id="historyBox" class="sub">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let lastDigest = "";
+const $ = (id) => document.getElementById(id);
+
+$("sweaterBtn").onclick = () => {
+  document.body.classList.toggle("sweater");
+  $("sweaterBtn").textContent = document.body.classList.contains("sweater")
+    ? "🖤 Clean Dark Mode"
+    : "🧶 Ugly Sweater Mode";
+};
+
+$("copyBtn").onclick = async () => {
+  if (!lastDigest) return;
+  await navigator.clipboard.writeText(lastDigest).catch(() => {});
+  $("statusMsg").textContent = "Markdown digest copied to clipboard.";
+};
+
+function esc(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function loadStatus() {
+  const res = await fetch("/api/audit");
+  const d = await res.json();
+  $("kWake").textContent = d.persistence.wakeCount;
+  $("kSecrets").textContent = d.env.secretsInEnvCount + " (verified)";
+  $("kSnaps").textContent = d.persistence.snapshotCount;
+  $("zeroBadge").textContent = d.env.zeroSecretVerified
+    ? "🔒 0 Secrets in Sprite Env"
+    : "⚠️ Env Check Warning";
+  const latest = d.recentGatewayCalls[0];
+  $("kRate").textContent = latest && latest.rateLimitRemaining
+    ? latest.rateLimitRemaining + " / " + latest.rateLimitLimit
+    : "Ready";
+  $("auditBox").textContent = JSON.stringify({
+    sprite: d.env.spriteName,
+    gatewayHost: d.env.gatewayHost,
+    connectorId: d.env.connectorId,
+    zeroSecretVerified: d.env.zeroSecretVerified,
+    readOnlyGuardrail: d.env.readOnlyGuardrail,
+    authenticatedAs: d.githubIdentity && d.githubIdentity.login ? d.githubIdentity.login : "connected",
+    lastSpritesRequestId: latest ? latest.spritesRequestId : null
+  }, null, 2);
+
+  $("watchedChips").innerHTML = "";
+  for (const r of d.persistence.watchedRepos) {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = r;
+    b.onclick = () => { $("repoInput").value = r; runTriage(r); };
+    $("watchedChips").appendChild(b);
+  }
+
+  $("historyBox").innerHTML = d.persistence.recentSnapshots.length
+    ? d.persistence.recentSnapshots.slice(0, 6).map((s) =>
+        '<div style="margin-bottom:6px;"><strong>' + esc(s.repo) + '</strong> · ' + s.totalScanned + ' items (' + s.urgent + ' urgent)<br/><span style="font-size:0.78rem">' + esc(s.generatedAt.replace("T"," ").slice(0,19)) + 'Z · req ' + esc(s.spritesRequestId || "ok") + '</span></div>'
+      ).join("")
+    : "No snapshots yet.";
+}
+
+async function runTriage(repo) {
+  $("scanBtn").disabled = true;
+  $("statusMsg").textContent = "Querying GitHub via http://sprite.internal/v1/gateway ...";
+  try {
+    const res = await fetch("/api/triage?repo=" + encodeURIComponent(repo));
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Triage failed");
+    lastDigest = d.markdownDigest || "";
+    $("statusMsg").textContent = "Triaged " + d.repo + " (" + d.repoMeta.stars + "★, " + d.summary.totalScanned + " open items scanned via Sprites req " + (d.gatewayMeta && d.gatewayMeta.spritesRequestId ? d.gatewayMeta.spritesRequestId : "ok") + ")";
+    if (!d.items.length) {
+      $("queue").innerHTML = '<div class="sub">🎉 All clear! No open issues or PRs in <strong>' + esc(d.repo) + '</strong>.</div>';
+    } else {
+      $("queue").innerHTML = d.items.map((it) => {
+        const cls = it.score >= 70 ? "hi" : it.score >= 50 ? "md" : "lo";
+        return '<div class="item"><div><div><strong>' + esc(it.bucket) + '</strong> · <a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.type) + ' #' + it.number + ': ' + esc(it.title) + '</a></div><div class="sub">by @' + esc(it.author) + ' · ' + it.comments + ' comments · age ' + it.ageDays + 'd · ' + esc(it.reasons.join(" · ")) + '</div></div><div class="score ' + cls + '">' + it.score + '</div></div>';
+      }).join("");
+    }
+    await loadStatus();
+  } catch (err) {
+    $("statusMsg").textContent = "Error: " + err.message;
+  } finally {
+    $("scanBtn").disabled = false;
+  }
+}
+
+$("scanBtn").onclick = () => runTriage($("repoInput").value.trim());
+loadStatus().then(() => runTriage($("repoInput").value.trim()));
+</script>
+</body>
+</html>

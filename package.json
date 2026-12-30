@@ -1,0 +1,13 @@
+{
+  "name": "triage-elf-sprite",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TriageElf — Zero-secret personal GitHub triage agent running on a Fly.io Sprite with the Sprites GitHub Connector",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
